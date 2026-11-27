@@ -131,16 +131,14 @@ function render(places) {
     const d = Number(p.distance);
     const dist = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
     const tel = p.phone ? p.phone.replace(/[^0-9]/g, "") : "";
-    // TMAP 길찾기 (미설치 시 Play 스토어로 이동)
-    const route = "intent://route?goalname=" + encodeURIComponent(p.place_name) + "&goalx=" + p.x + "&goaly=" + p.y +
-      "#Intent;scheme=tmap;package=com.skt.tmap.ku;end";
+    const route = "https://map.kakao.com/link/to/" + encodeURIComponent(p.place_name) + "," + p.y + "," + p.x;
     li.innerHTML = `
       <span class="dist">${dist}</span>
       <div class="name">${i + 1}. ${esc(p.place_name)}</div>
       <div class="addr">${esc(p.road_address_name || p.address_name)}${p.phone ? " · " + esc(p.phone) : ""}</div>
       <div class="btns">
         <a class="call ${tel ? "" : "off"}" href="${tel ? "tel:" + tel : "#"}">📞 전화</a>
-        <a class="route" href="${route}">🚗 TMAP 길안내</a>
+        <a class="route" href="${route}" target="_blank">🧭 길찾기</a>
         <a class="info" href="${p.place_url}" target="_blank">정보</a>
       </div>`;
     const select = () => {
