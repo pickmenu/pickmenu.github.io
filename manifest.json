@@ -1,0 +1,12 @@
+{
+  "name": "오늘 뭐 먹지",
+  "short_name": "점심",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#ff7a00",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

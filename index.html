@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff7a00">
+<title>오늘 뭐 먹지</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --main:#ff7a00; --bg:#fafafa; --card:#fff; --text:#222; --sub:#777; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--main); color:#fff; padding:14px 16px; text-align:center; }
+  header h1 { margin:0; font-size:20px; }
+  .wrap { padding:12px 16px; }
+  #pick { width:100%; padding:18px; font-size:22px; font-weight:bold; border:0; border-radius:14px; background:var(--main); color:#fff; }
+  #pick:active { opacity:.8; }
+  #menu { text-align:center; font-size:30px; font-weight:bold; margin:14px 0 6px; min-height:40px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
+  .chip { border:1px solid #ddd; background:#fff; border-radius:20px; padding:6px 12px; font-size:14px; }
+  .chip.on { background:var(--main); color:#fff; border-color:var(--main); }
+  #status { text-align:center; color:var(--sub); font-size:14px; margin:6px 0; }
+  #map { width:100%; height:38vh; border-radius:12px; margin:8px 0; background:#eee; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { background:var(--card); border-radius:12px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  li.sel { outline:2px solid var(--main); }
+  .name { font-weight:bold; font-size:17px; }
+  .dist { color:var(--main); font-weight:bold; float:right; }
+  .addr { color:var(--sub); font-size:13px; margin:4px 0 8px; }
+  .btns { display:none; gap:8px; }
+  li.sel .btns { display:flex; }
+  .btns a { flex:1; text-align:center; padding:10px; border-radius:8px; text-decoration:none; font-weight:bold; }
+  .call { background:#2e7d32; color:#fff; }
+  .call.off { background:#ccc; pointer-events:none; }
+  .route { background:#fee500; color:#000; }
+  .info { background:#eee; color:#333; }
+</style>
+</head>
+<body>
+<header><h1>🍚 오늘 뭐 먹지?</h1></header>
+<div class="wrap">
+  <button id="pick">오늘 뭐 먹지?</button>
+  <div id="menu"></div>
+  <div class="chips" id="chips"></div>
+  <div id="status">버튼을 누르면 내 위치 1km 안에서 찾아요</div>
+  <div id="map"></div>
+  <ul id="list"></ul>
+</div>
+<script src="config.js"></script>
+<script>
+const MENUS = ["백반","국밥","짜장면","김치찌개","된장찌개","칼국수","순대국","돈까스","제육볶음","냉면","부대찌개","감자탕","분식","쌀국수","초밥"];
+const RADIUS = 1000;
+let map, ps, myPos, myMarker, markers = [], current = null;
+
+const $ = id => document.getElementById(id);
+const status = t => $("status").textContent = t;
+
+// 메뉴 칩 (직접 선택도 가능)
+MENUS.forEach(m => {
+  const c = document.createElement("button");
+  c.className = "chip"; c.textContent = m;
+  c.onclick = () => choose(m);
+  $("chips").appendChild(c);
+});
+
+// 카카오맵 SDK 로드
+const s = document.createElement("script");
+s.src = "https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey=" + KAKAO_JS_KEY;
+s.onload = () => kakao.maps.load(initMap);
+s.onerror = () => status("카카오맵을 불러오지 못했어요. JavaScript 키와 사이트 도메인 등록을 확인하세요.");
+document.head.appendChild(s);
+
+function initMap() {
+  map = new kakao.maps.Map($("map"), { center: new kakao.maps.LatLng(37.5665, 126.978), level: 5 });
+  ps = new kakao.maps.services.Places();
+}
+
+function locate() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("이 브라우저는 위치를 지원하지 않아요"));
+    navigator.geolocation.getCurrentPosition(
+      p => res(new kakao.maps.LatLng(p.coords.latitude, p.coords.longitude)),
+      e => rej(new Error(e.code === 1 ? "위치 권한을 허용해 주세요 (설정 > 앱 > Chrome > 권한)" : "위치를 가져오지 못했어요")),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  });
+}
+
+$("pick").onclick = () => {
+  let m;
+  do { m = MENUS[Math.floor(Math.random() * MENUS.length)]; } while (MENUS.length > 1 && m === current);
+  choose(m);
+};
+
+async function choose(menu) {
+  if (!ps) return status("지도를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.");
+  current = menu;
+  $("menu").textContent = "👉 " + menu;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.textContent === menu));
+  status("내 위치 확인 중…");
+  try { myPos = await locate(); } catch (e) { return status(e.message); }
+
+  if (myMarker) myMarker.setMap(null);
+  myMarker = new kakao.maps.Marker({ position: myPos, map,
+    image: new kakao.maps.MarkerImage("https://t1.daumcdn.net/localimg/localimages/07/mapapidoc/markerStar.png", new kakao.maps.Size(24, 35)) });
+
+  status(menu + " 식당 찾는 중…");
+  ps.keywordSearch(menu, (data, st) => {
+    if (st !== kakao.maps.services.Status.OK) {
+      render([]);
+      return status(st === kakao.maps.services.Status.ZERO_RESULT ? "1km 안에 " + menu + " 식당이 없어요. 다시 뽑아 보세요!" : "검색 중 오류가 났어요");
+    }
+    const food = data.filter(d => d.category_group_code === "FD6" || d.category_name.includes("음식점"));
+    render(food.length ? food : data);
+    status(menu + " 식당 " + (food.length || data.length) + "곳 (가까운 순)");
+  }, { location: myPos, radius: RADIUS, sort: kakao.maps.services.SortBy.DISTANCE, size: 15 });
+}
+
+function render(places) {
+  markers.forEach(m => m.setMap(null)); markers = [];
+  $("list").innerHTML = "";
+  const bounds = new kakao.maps.LatLngBounds();
+  if (myPos) bounds.extend(myPos);
+
+  places.forEach((p, i) => {
+    const pos = new kakao.maps.LatLng(p.y, p.x);
+    const mk = new kakao.maps.Marker({ position: pos, map, title: p.place_name });
+    markers.push(mk); bounds.extend(pos);
+
+    const li = document.createElement("li");
+    const d = Number(p.distance);
+    const dist = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
+    const tel = p.phone ? p.phone.replace(/[^0-9]/g, "") : "";
+    const route = "https://map.kakao.com/link/to/" + encodeURIComponent(p.place_name) + "," + p.y + "," + p.x;
+    li.innerHTML = `
+      <span class="dist">${dist}</span>
+      <div class="name">${i + 1}. ${esc(p.place_name)}</div>
+      <div class="addr">${esc(p.road_address_name || p.address_name)}${p.phone ? " · " + esc(p.phone) : ""}</div>
+      <div class="btns">
+        <a class="call ${tel ? "" : "off"}" href="${tel ? "tel:" + tel : "#"}">📞 전화</a>
+        <a class="route" href="${route}" target="_blank">🧭 길찾기</a>
+        <a class="info" href="${p.place_url}" target="_blank">정보</a>
+      </div>`;
+    const select = () => {
+      document.querySelectorAll("li.sel").forEach(x => x.classList.remove("sel"));
+      li.classList.add("sel");
+      map.panTo(pos);
+    };
+    li.onclick = e => { if (e.target.tagName !== "A") select(); };
+    kakao.maps.event.addListener(mk, "click", () => { select(); li.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    $("list").appendChild(li);
+  });
+  if (places.length || myPos) map.setBounds(bounds);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
