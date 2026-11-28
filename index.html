@@ -31,7 +31,7 @@
   #search input:focus { outline:none; border-color:var(--main); }
   #search button { padding:0 16px; border:0; border-radius:12px; background:#555; color:#fff; font-size:15px; font-weight:bold; }
   #radius .chip.on::before { content:"✓ "; }
-  #menu { text-align:center; font-size:30px; font-weight:bold; margin:14px 0 6px; min-height:40px; }
+  #pick { margin-bottom:12px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
   .chip { border:1px solid #ddd; background:#fff; border-radius:20px; padding:6px 12px; font-size:14px; }
   .chip.on { background:var(--main); color:#fff; border-color:var(--main); }
@@ -65,7 +65,6 @@
 <body>
 <div class="wrap">
   <button id="pick">메뉴 추천</button>
-  <div id="menu"></div>
   <div class="chips" id="chips"></div>
   <form id="search"><input type="search" placeholder="먹고 싶은 메뉴 검색 (예: 순대국)" enterkeyhint="search"><button>검색</button></form>
   <div class="chips" id="radius"><button class="chip" data-r="500">500m</button><button class="chip" data-r="1000">1km</button></div>
@@ -138,7 +137,6 @@ $("pick").onclick = () => {
 async function choose(menu) {
   if (!ps) return status("지도를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.");
   current = menu;
-  $("menu").textContent = "👉 " + menu;
   document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c.textContent === menu));
   status("내 위치 확인 중…");
   try { myPos = await locate(); } catch (e) { return status(e.message); }
