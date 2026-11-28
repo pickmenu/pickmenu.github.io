@@ -1,15 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#ff7a00"/>
-  <!-- 젓가락 -->
-  <rect x="300" y="70" width="18" height="210" rx="9" fill="#5a2d00" transform="rotate(28 309 175)"/>
-  <rect x="338" y="80" width="18" height="210" rx="9" fill="#5a2d00" transform="rotate(34 347 185)"/>
-  <!-- 밥 -->
-  <path d="M136 268 C136 196 200 168 256 168 C312 168 376 196 376 268 Z" fill="#fff"/>
-  <!-- 그릇 -->
-  <path d="M104 262 H408 C408 352 344 404 256 404 C168 404 104 352 104 262 Z" fill="#fff"/>
-  <path d="M104 262 H408 C406 280 402 296 396 310 H116 C110 296 106 280 104 262 Z" fill="#ffd9b3"/>
-  <rect x="196" y="398" width="120" height="24" rx="12" fill="#fff"/>
-  <!-- 추천 반짝이 -->
-  <path d="M132 96 L144 132 L180 144 L144 156 L132 192 L120 156 L84 144 L120 132 Z" fill="#fff4c2"/>
-  <path d="M412 330 L419 352 L441 359 L419 366 L412 388 L405 366 L383 359 L405 352 Z" fill="#fff4c2"/>
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="30%" r="85%">
+      <stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#141414"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb04d"/><stop offset=".5" stop-color="#ff7a00"/><stop offset="1" stop-color="#d95f00"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#ffe0b2"/>
+    </radialGradient>
+    <linearGradient id="handle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9a33"/><stop offset="1" stop-color="#c85400"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d4a1f"/><stop offset="1" stop-color="#4e2610"/>
+    </linearGradient>
+    <clipPath id="clip"><circle cx="230" cy="226" r="118"/></clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- 손잡이 -->
+  <g transform="rotate(-45 370 370)">
+    <rect x="352" y="300" width="36" height="40" rx="6" fill="#9e9e9e"/>
+    <rect x="352" y="312" width="36" height="6" fill="#757575"/>
+    <rect x="346" y="338" width="48" height="140" rx="24" fill="url(#handle)"/>
+    <rect x="354" y="350" width="8" height="112" rx="4" fill="#fff" opacity=".25"/>
+  </g>
+
+  <!-- 렌즈 안쪽 -->
+  <circle cx="230" cy="226" r="118" fill="url(#lens)"/>
+  <g clip-path="url(#clip)">
+    <!-- 김 -->
+    <g stroke="#ff7a00" stroke-width="9" fill="none" stroke-linecap="round" opacity=".75">
+      <path d="M196 196c-12-16 12-26 0-44"/>
+      <path d="M230 190c-12-16 12-26 0-44"/>
+      <path d="M264 196c-12-16 12-26 0-44"/>
+    </g>
+    <!-- 국물 -->
+    <ellipse cx="230" cy="236" rx="86" ry="20" fill="#e64a19"/>
+    <ellipse cx="208" cy="232" rx="14" ry="5" fill="#ffab91"/>
+    <ellipse cx="252" cy="238" rx="10" ry="4" fill="#ffab91"/>
+    <circle cx="236" cy="230" r="6" fill="#66bb6a"/>
+    <circle cx="190" cy="240" r="5" fill="#66bb6a"/>
+    <!-- 뚝배기 -->
+    <path d="M140 236h180c0 50-36 82-90 82s-90-32-90-82z" fill="url(#bowl)"/>
+    <path d="M140 236h180" stroke="#3e1d0b" stroke-width="8" stroke-linecap="round"/>
+    <path d="M160 262c10 26 34 42 70 42" stroke="#fff" stroke-width="6" fill="none" opacity=".18" stroke-linecap="round"/>
+    <!-- 숟가락 -->
+    <rect x="286" y="150" width="10" height="96" rx="5" fill="#cfd8dc" transform="rotate(25 291 198)"/>
+    <ellipse cx="270" cy="150" rx="16" ry="22" fill="#eceff1" transform="rotate(25 270 150)"/>
+  </g>
+
+  <!-- 테두리 링 -->
+  <circle cx="230" cy="226" r="134" fill="none" stroke="url(#ring)" stroke-width="34"/>
+  <circle cx="230" cy="226" r="117" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="4"/>
+  <!-- 유리 반사광 -->
+  <path d="M146 176a96 96 0 0 1 64-60" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".85"/>
+  <circle cx="140" cy="204" r="7" fill="#fff" opacity=".85"/>
+
+  <!-- 반짝이 -->
+  <path d="M410 92l9 26 26 9-26 9-9 26-9-26-26-9 26-9z" fill="#ffd54f"/>
+  <path d="M440 190l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#ffd54f" opacity=".8"/>
 </svg>
