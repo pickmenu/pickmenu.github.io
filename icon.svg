@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ff7a00"/><text x="256" y="330" font-size="260" text-anchor="middle">🍚</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ff7a00"/>
+  <!-- 젓가락 -->
+  <rect x="300" y="70" width="18" height="210" rx="9" fill="#5a2d00" transform="rotate(28 309 175)"/>
+  <rect x="338" y="80" width="18" height="210" rx="9" fill="#5a2d00" transform="rotate(34 347 185)"/>
+  <!-- 밥 -->
+  <path d="M136 268 C136 196 200 168 256 168 C312 168 376 196 376 268 Z" fill="#fff"/>
+  <!-- 그릇 -->
+  <path d="M104 262 H408 C408 352 344 404 256 404 C168 404 104 352 104 262 Z" fill="#fff"/>
+  <path d="M104 262 H408 C406 280 402 296 396 310 H116 C110 296 106 280 104 262 Z" fill="#ffd9b3"/>
+  <rect x="196" y="398" width="120" height="24" rx="12" fill="#fff"/>
+  <!-- 추천 반짝이 -->
+  <path d="M132 96 L144 132 L180 144 L144 156 L132 192 L120 156 L84 144 L120 132 Z" fill="#fff4c2"/>
+  <path d="M412 330 L419 352 L441 359 L419 366 L412 388 L405 366 L383 359 L405 352 Z" fill="#fff4c2"/>
+</svg>
