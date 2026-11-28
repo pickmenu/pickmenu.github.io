@@ -233,21 +233,37 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   if (standalone || closed) return;
   $("installClose").onclick = () => { bar.hidden = true; try { sessionStorage.setItem("installClosed", "1"); } catch {} };
 
-  if (/KAKAOTALK/i.test(navigator.userAgent)) {
-    // 카카오톡 내부 브라우저에서는 설치가 안 되므로 기본 브라우저로 열기
-    msg.textContent = "홈 화면에 추가하려면 Chrome으로 열어 주세요";
-    btn.textContent = "Chrome으로 열기";
-    btn.onclick = () => { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); };
+  const ua = navigator.userAgent;
+  const android = /Android/i.test(ua);
+  // 기본 브라우저가 아니라 "Chrome 앱"을 직접 지정해서 열기 (없으면 Play 스토어로)
+  const openChrome = () => {
+    const u = location.href.replace(/^https?:\/\//, "");
+    location.href = "intent://" + u + "#Intent;scheme=https;package=com.android.chrome;" +
+      "S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome") + ";end";
+  };
+  const show = (text, label, onclick) => {
+    msg.textContent = text;
+    if (label) { btn.textContent = label; btn.onclick = onclick; btn.hidden = false; } else btn.hidden = true;
     bar.hidden = false;
-    return;
-  }
+  };
+
   let deferred = null;
   addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); deferred = e;
-    btn.onclick = async () => { deferred.prompt(); await deferred.userChoice; deferred = null; bar.hidden = true; };
-    bar.hidden = false;
+    show("홈 화면에 앱으로 추가할까요?", "추가", async () => {
+      deferred.prompt(); await deferred.userChoice; deferred = null; bar.hidden = true;
+    });
   });
   addEventListener("appinstalled", () => { bar.hidden = true; });
+
+  // 설치 버튼을 지원하지 않는 브라우저(카카오톡·네이버·삼성 인터넷 등)는 안내만
+  setTimeout(() => {
+    if (deferred || !bar.hidden) return;
+    const isChrome = /Chrome\//.test(ua) && !/KAKAOTALK|NAVER|SamsungBrowser|Whale|EdgA|OPR|wv\)/i.test(ua);
+    if (isChrome) show("Chrome 메뉴 ⋮ → '홈 화면에 추가'를 눌러 주세요");
+    else if (/SamsungBrowser/i.test(ua)) show("메뉴 ≡ → '현재 페이지 추가' → 홈 화면", android ? "Chrome으로 열기" : "", openChrome);
+    else if (android) show("홈 화면에 추가하려면 Chrome으로 열어 주세요", "Chrome으로 열기", openChrome);
+  }, 1500);
 })();
 </script>
 <script type="module" src="reviews.js?v=2"></script>
