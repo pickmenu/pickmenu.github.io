@@ -25,7 +25,11 @@
     background-size:120px 80px, cover; }
   #pick:active { opacity:.8; }
   #radius .chip { min-width:92px; padding:8px 16px; font-size:15px; color:#888; background:#f3f3f3; border:2px solid #e2e2e2; }
-  #radius .chip.on { color:#fff; background:var(--main); border-color:#d95f00; font-weight:bold; box-shadow:0 2px 6px rgba(255,122,0,.45); }
+  #radius .chip.on { color:#0d47a1; background:#d6ebff; border-color:#64b5f6; font-weight:bold; box-shadow:0 2px 6px rgba(66,165,245,.4); }
+  #search { display:flex; gap:6px; margin:0 0 10px; }
+  #search input { flex:1; min-width:0; padding:10px 12px; font-size:16px; border:2px solid #e2e2e2; border-radius:12px; }
+  #search input:focus { outline:none; border-color:var(--main); }
+  #search button { padding:0 16px; border:0; border-radius:12px; background:#555; color:#fff; font-size:15px; font-weight:bold; }
   #radius .chip.on::before { content:"✓ "; }
   #menu { text-align:center; font-size:30px; font-weight:bold; margin:14px 0 6px; min-height:40px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
@@ -63,6 +67,7 @@
   <button id="pick">메뉴 추천</button>
   <div id="menu"></div>
   <div class="chips" id="chips"></div>
+  <form id="search"><input type="search" placeholder="먹고 싶은 메뉴 검색 (예: 순대국)" enterkeyhint="search"><button>검색</button></form>
   <div class="chips" id="radius"><button class="chip" data-r="500">500m</button><button class="chip" data-r="1000">1km</button></div>
   <div id="status">버튼을 누르면 내 위치 주변에서 찾아요</div>
   <div id="map"></div>
@@ -70,7 +75,7 @@
 </div>
 <script src="config.js?v=2"></script>
 <script>
-const MENUS = ["백반","국밥","짜장면","김치찌개","된장찌개","칼국수","순대국","돈까스","제육볶음","냉면","부대찌개","감자탕","분식","쌀국수","초밥"];
+const MENUS = ["백반","국밥","짜장면","김치찌개","칼국수","돈까스","제육볶음","부대찌개","감자탕","초밥"];
 let RADIUS = 500; // 앱을 켤 때마다 500m로 시작
 const radiusLabel = () => RADIUS >= 1000 ? RADIUS / 1000 + "km" : RADIUS + "m";
 document.querySelectorAll("#radius .chip").forEach(b => {
@@ -93,6 +98,14 @@ MENUS.forEach(m => {
   c.onclick = () => choose(m);
   $("chips").appendChild(c);
 });
+
+// 메뉴 직접 검색
+$("search").onsubmit = e => {
+  e.preventDefault();
+  const q = $("search").querySelector("input");
+  const v = q.value.trim();
+  if (v) { q.blur(); choose(v); }
+};
 
 // 카카오맵 SDK 로드
 const s = document.createElement("script");
@@ -126,7 +139,7 @@ async function choose(menu) {
   if (!ps) return status("지도를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.");
   current = menu;
   $("menu").textContent = "👉 " + menu;
-  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.textContent === menu));
+  document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c.textContent === menu));
   status("내 위치 확인 중…");
   try { myPos = await locate(); } catch (e) { return status(e.message); }
 
