@@ -35,6 +35,16 @@
   .call.off { background:#ccc; pointer-events:none; }
   .route { background:#fee500; color:#000; }
   .info { background:#eee; color:#333; }
+  .avg { color:#f5a000; font-size:14px; font-weight:normal; }
+  .rv { display:none; margin-top:10px; border-top:1px solid #eee; padding-top:8px; font-size:14px; }
+  li.sel .rv { display:block; }
+  .rv .r { padding:6px 0; border-bottom:1px dashed #eee; }
+  .rv .r small { color:var(--sub); }
+  .rv form { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .rv .pick span { font-size:28px; color:#ccc; cursor:pointer; }
+  .rv .pick span.on { color:#f5a000; }
+  .rv input, .rv textarea { font:inherit; padding:8px; border:1px solid #ddd; border-radius:8px; }
+  .rv button { padding:10px; border:0; border-radius:8px; background:var(--main); color:#fff; font-weight:bold; font-size:15px; }
 </style>
 </head>
 <body>
@@ -134,28 +144,33 @@ function render(places) {
     const route = "https://map.kakao.com/link/to/" + encodeURIComponent(p.place_name) + "," + p.y + "," + p.x;
     li.innerHTML = `
       <span class="dist">${dist}</span>
-      <div class="name">${i + 1}. ${esc(p.place_name)}</div>
+      <div class="name">${i + 1}. ${esc(p.place_name)} <span class="avg" data-id="${p.id}"></span></div>
       <div class="addr">${esc(p.road_address_name || p.address_name)}${p.phone ? " · " + esc(p.phone) : ""}</div>
       <div class="btns">
         <a class="call ${tel ? "" : "off"}" href="${tel ? "tel:" + tel : "#"}">📞 전화</a>
         <a class="route" href="${route}" target="_blank">🧭 길찾기</a>
         <a class="info" href="${p.place_url}" target="_blank">정보</a>
-      </div>`;
+      </div>
+      <div class="rv"></div>`;
     const select = () => {
+      if (li.classList.contains("sel")) return;
       document.querySelectorAll("li.sel").forEach(x => x.classList.remove("sel"));
       li.classList.add("sel");
       map.panTo(pos);
+      if (window.Reviews) Reviews.open(p, li.querySelector(".rv"));
     };
-    li.onclick = e => { if (e.target.tagName !== "A") select(); };
+    li.onclick = e => { if (!e.target.closest("a, .rv")) select(); };
     kakao.maps.event.addListener(mk, "click", () => { select(); li.scrollIntoView({ behavior: "smooth", block: "center" }); });
     $("list").appendChild(li);
   });
   if (places.length || myPos) map.setBounds(bounds);
+  if (window.Reviews && places.length) Reviews.loadAvg(places.map(p => p.id));
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
+<script type="module" src="reviews.js?v=1"></script>
 </body>
 </html>
