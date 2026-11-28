@@ -52,14 +52,26 @@
   <button id="pick">메뉴 추천</button>
   <div id="menu"></div>
   <div class="chips" id="chips"></div>
-  <div id="status">버튼을 누르면 내 위치 1km 안에서 찾아요</div>
+  <div class="chips" id="radius"><button class="chip" data-r="500">500m</button><button class="chip" data-r="1000">1km</button></div>
+  <div id="status">버튼을 누르면 내 위치 주변에서 찾아요</div>
   <div id="map"></div>
   <ul id="list"></ul>
 </div>
 <script src="config.js?v=2"></script>
 <script>
 const MENUS = ["백반","국밥","짜장면","김치찌개","된장찌개","칼국수","순대국","돈까스","제육볶음","냉면","부대찌개","감자탕","분식","쌀국수","초밥"];
-const RADIUS = 1000;
+let RADIUS = 1000;
+try { RADIUS = Number(localStorage.getItem("radius")) || 1000; } catch {}
+const radiusLabel = () => RADIUS >= 1000 ? RADIUS / 1000 + "km" : RADIUS + "m";
+document.querySelectorAll("#radius .chip").forEach(b => {
+  b.classList.toggle("on", Number(b.dataset.r) === RADIUS);
+  b.onclick = () => {
+    RADIUS = Number(b.dataset.r);
+    try { localStorage.setItem("radius", RADIUS); } catch {}
+    document.querySelectorAll("#radius .chip").forEach(x => x.classList.toggle("on", x === b));
+    if (current) choose(current);
+  };
+});
 let map, ps, myPos, myMarker, markers = [], current = null;
 
 const $ = id => document.getElementById(id);
@@ -117,7 +129,7 @@ async function choose(menu) {
   ps.keywordSearch(menu, (data, st) => {
     if (st !== kakao.maps.services.Status.OK) {
       render([]);
-      return status(st === kakao.maps.services.Status.ZERO_RESULT ? "1km 안에 " + menu + " 식당이 없어요. 다시 뽑아 보세요!" : "검색 중 오류가 났어요");
+      return status(st === kakao.maps.services.Status.ZERO_RESULT ? radiusLabel() + " 안에 " + menu + " 식당이 없어요. 다시 뽑아 보세요!" : "검색 중 오류가 났어요");
     }
     const food = data.filter(d => d.category_group_code === "FD6" || d.category_name.includes("음식점"));
     render(food.length ? food : data);
