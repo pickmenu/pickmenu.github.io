@@ -1,11 +1,18 @@
 // 우리끼리 별점·메모 (Firebase Firestore)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp }
+import { getFirestore, collection, doc, setDoc, getDocs, query, where, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { FIREBASE_CONFIG } from "./firebase-config.js?v=1";
 
-const db = getFirestore(initializeApp(FIREBASE_CONFIG));
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getFirestore(app);
+const auth = getAuth(app);
 const col = collection(db, "reviews");
+// 화면에 보이지 않는 익명 인증: 기기별 ID로 "식당당 하루 1회" 제한에 사용
+const ready = signInAnonymously(auth).catch(e => console.warn("익명 인증 실패", e));
+// 규칙과 같은 형식의 UTC 날짜 (예: 2026-11-28)
+const today = () => { const d = new Date(); return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const stars = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
 const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
@@ -60,9 +67,16 @@ async function open(p, box) {
     store.set("nick", nick);
     const btn = box.querySelector("button"); btn.disabled = true; btn.textContent = "저장 중…";
     try {
-      await addDoc(col, { placeId: p.id, placeName: p.place_name, rating: pick, memo, nick, ts: serverTimestamp() });
+      await ready;
+      const uid = auth.currentUser?.uid;
+      if (!uid) throw new Error("no-auth");
+      await setDoc(doc(col, `${uid}_${p.id}_${today()}`),
+        { placeId: p.id, placeName: p.place_name, rating: pick, memo, nick, uid, ts: serverTimestamp() });
       await open(p, box); loadAvg([p.id]);
-    } catch (err) { alert("저장하지 못했어요"); btn.disabled = false; btn.textContent = "남기기"; }
+    } catch (err) {
+      alert(err?.code === "permission-denied" ? "이 식당에는 오늘 이미 남겼어요. 내일 다시 남길 수 있어요." : "저장하지 못했어요");
+      btn.disabled = false; btn.textContent = "남기기";
+    }
   };
 }
 

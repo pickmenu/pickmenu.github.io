@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 처리 안내 - 메뉴 추천</title>
+<style>
+  body { margin:0; padding:20px 16px 40px; font-family:-apple-system,"Malgun Gothic","Noto Sans KR",sans-serif; line-height:1.65; color:#222; background:#fafafa; max-width:720px; margin:auto; }
+  h1 { font-size:22px; } h2 { font-size:17px; margin-top:28px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:#fff; }
+  th, td { border:1px solid #e2e2e2; padding:8px; text-align:left; vertical-align:top; }
+  th { background:#f3f3f3; width:28%; }
+  a { color:#d95f00; } small { color:#777; }
+</style>
+</head>
+<body>
+<h1>개인정보 처리 안내</h1>
+<p>"메뉴 추천"(https://pickmenu.github.io/)은 개인이 만든 무료 점심 식당 찾기 웹앱입니다. 회원가입이 없고, 이름·전화번호·이메일 같은 개인정보를 받지 않습니다.</p>
+
+<h2>1. 위치 정보</h2>
+<table>
+<tr><th>쓰는 곳</th><td>내 주변 500m / 1km 안의 식당 검색과 지도 표시</td></tr>
+<tr><th>처리 방식</th><td>휴대폰이 알려준 현재 위치를 <b>카카오 지도·장소 검색 서비스</b>에 보내 식당을 검색합니다.</td></tr>
+<tr><th>저장 여부</th><td>이 앱은 위치를 <b>서버나 기기에 저장하지 않습니다.</b> 별점·메모에도 위치는 들어가지 않습니다.</td></tr>
+<tr><th>거부</th><td>위치 권한을 허용하지 않으면 식당 검색을 할 수 없습니다. 휴대폰 설정에서 언제든 끌 수 있습니다.</td></tr>
+</table>
+
+<h2>2. 별점·메모</h2>
+<table>
+<tr><th>저장 항목</th><td>식당 이름과 ID, 별점, 메모, 닉네임, 작성 시각, 기기별 익명 ID</td></tr>
+<tr><th>익명 ID</th><td>로그인 없이 자동으로 만들어지는 임의의 번호입니다. 누구인지 알 수 없으며, 같은 식당에 하루 한 번만 남기도록 제한하는 데만 씁니다.</td></tr>
+<tr><th>공개 범위</th><td>별점·메모·닉네임·작성 날짜는 <b>앱을 쓰는 모든 사람에게 보입니다.</b> 메모와 닉네임에 실명이나 연락처를 적지 마세요.</td></tr>
+<tr><th>저장 위치</th><td>Google Firebase(Cloud Firestore, 서울 리전)</td></tr>
+<tr><th>보관 기간</th><td>삭제 요청이 있거나 서비스를 종료할 때까지</td></tr>
+</table>
+
+<h2>3. 휴대폰에 저장되는 것</h2>
+<p>마지막에 입력한 <b>닉네임</b>을 다음에 다시 쓰지 않도록 휴대폰 브라우저에 저장합니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</p>
+
+<h2>4. 이용하는 외부 서비스</h2>
+<ul>
+  <li><b>카카오맵 (Kakao)</b>: 지도 표시, 장소 검색, 길찾기</li>
+  <li><b>Google Firebase</b>: 별점·메모 저장, 익명 인증</li>
+  <li><b>GitHub Pages</b>: 웹사이트 호스팅</li>
+  <li><b>Google Fonts</b>: 글꼴</li>
+</ul>
+<p>각 서비스는 접속 기록(IP 주소, 브라우저 정보 등)을 자체 정책에 따라 처리할 수 있습니다.</p>
+
+<h2>5. 삭제 요청·문의</h2>
+<p>내가 남긴 별점·메모의 삭제를 원하거나 문의가 있으면 아래로 연락해 주세요. 확인 후 삭제합니다.</p>
+<p>문의: <a href="https://github.com/pickmenu/pickmenu.github.io/issues">GitHub 이슈 등록</a></p>
+
+<p><small>시행일: 2026년 11월 28일</small></p>
+<p><a href="./">← 앱으로 돌아가기</a></p>
+</body>
+</html>
