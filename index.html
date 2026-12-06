@@ -77,6 +77,15 @@
   .rv .pick span.on { color:#f5a000; }
   .rv input, .rv textarea { font:inherit; padding:8px; border:1px solid #ddd; border-radius:8px; }
   .rv button { padding:10px; border:0; border-radius:8px; background:var(--main); color:#fff; font-weight:bold; font-size:15px; }
+  #nav { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:50; }
+  #nav[hidden] { display:none; }
+  #nav .sheet { background:#fff; width:100%; border-radius:16px 16px 0 0; padding:16px 16px 24px; box-sizing:border-box; }
+  #nav h3 { margin:0 0 12px; font-size:16px; text-align:center; }
+  #nav a, #nav button { display:block; width:100%; box-sizing:border-box; padding:14px; margin-top:8px; border-radius:10px; text-align:center; text-decoration:none; font-weight:bold; font-size:16px; border:0; }
+  #nav .tmap { background:#e8f0fe; color:#1a3fbf; }
+  #nav .naver { background:#03c75a; color:#fff; }
+  #nav .kakao { background:#fee500; color:#000; }
+  #nav button { background:#eee; color:#333; }
 </style>
 </head>
 <body>
@@ -195,14 +204,13 @@ function render(places) {
     const d = Number(p.distance);
     const dist = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
     const tel = p.phone ? p.phone.replace(/[^0-9]/g, "") : "";
-    const route = "https://map.kakao.com/link/to/" + encodeURIComponent(p.place_name) + "," + p.y + "," + p.x;
     li.innerHTML = `
       <span class="dist">${dist}</span>
       <div class="name">${i + 1}. ${esc(p.place_name)} <span class="avg" data-id="${p.id}"></span></div>
       <div class="addr">${esc(p.road_address_name || p.address_name)}${p.phone ? " · " + esc(p.phone) : ""}</div>
       <div class="btns">
         <a class="call ${tel ? "" : "off"}" href="${tel ? "tel:" + tel : "#"}">📞 전화</a>
-        <a class="route" href="${route}" target="_blank">🧭 길찾기</a>
+        <a class="route" href="#" data-name="${esc(p.place_name)}" data-lat="${p.y}" data-lng="${p.x}">🧭 길찾기</a>
         <a class="info" href="${p.place_url}" target="_blank">정보</a>
       </div>
       <div class="rv"></div>`;
@@ -264,6 +272,33 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
     else if (/SamsungBrowser/i.test(ua)) show("메뉴 ≡ → '현재 페이지 추가' → 홈 화면", android ? "Chrome으로 열기" : "", openChrome);
     else if (android) show("홈 화면에 추가하려면 Chrome으로 열어 주세요", "Chrome으로 열기", openChrome);
   }, 1500);
+})();
+</script>
+<div id="nav" hidden><div class="sheet">
+  <h3>어떤 앱으로 길찾기 할까요?</h3>
+  <a class="tmap" target="_blank">TMAP</a>
+  <a class="naver" target="_blank">네이버 지도</a>
+  <a class="kakao" target="_blank">카카오맵</a>
+  <button type="button">닫기</button>
+</div></div>
+<script>
+(() => {
+  const nav = document.getElementById("nav");
+  const android = /Android/i.test(navigator.userAgent);
+  const intent = (path, scheme, pkg) => `intent://${path}#Intent;scheme=${scheme};package=${pkg};end`;
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".route");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const n = encodeURIComponent(b.dataset.name), lat = b.dataset.lat, lng = b.dataset.lng;
+    const t = `route?goalname=${n}&goalx=${lng}&goaly=${lat}`;
+    const v = `route/car?dlat=${lat}&dlng=${lng}&dname=${n}&appname=pickmenu.github.io`;
+    nav.querySelector(".tmap").href = android ? intent(t, "tmap", "com.skt.tmap.ku") : "tmap://" + t;
+    nav.querySelector(".naver").href = android ? intent(v, "nmap", "com.nhn.android.nmap") : "nmap://" + v;
+    nav.querySelector(".kakao").href = `https://map.kakao.com/link/to/${n},${lat},${lng}`;
+    nav.hidden = false;
+  }, true);
+  nav.addEventListener("click", e => { if (e.target === nav || e.target.tagName === "BUTTON" || e.target.tagName === "A") setTimeout(() => nav.hidden = true, 100); });
 })();
 </script>
 <script type="module" src="reviews.js?v=2"></script>
