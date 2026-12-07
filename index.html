@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pickmenu.github.io/">
 <meta property="og:title" content="메뉴 추천">
-<meta property="og:description" content="오늘 점심 뭐 먹지? 내 주변 500m 식당을 메뉴별로 찾아줘요">
+<meta property="og:description" content="오늘 점심 뭐 먹지? 내 주변 식당을 메뉴별로 찾아줘요">
 <meta property="og:image" content="https://pickmenu.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -40,7 +40,7 @@
   #install span { flex:1; }
   #installBtn { border:0; border-radius:8px; padding:8px 14px; background:var(--main); color:#fff; font-weight:bold; font-size:14px; white-space:nowrap; }
   #installClose { border:0; background:none; color:#aaa; font-size:18px; padding:4px 6px; }
-  #radius .chip { min-width:92px; padding:8px 16px; font-size:15px; color:#888; background:#f3f3f3; border:2px solid #e2e2e2; }
+  #radius .chip { min-width:76px; padding:8px 16px; font-size:15px; color:#888; background:#f3f3f3; border:2px solid #e2e2e2; }
   #radius .chip.on { color:#0d47a1; background:#d6ebff; border-color:#64b5f6; font-weight:bold; box-shadow:0 2px 6px rgba(66,165,245,.4); }
   #search { display:flex; gap:6px; margin:0 0 10px; }
   #search input { flex:1; min-width:0; padding:10px 12px; font-size:16px; border:2px solid #e2e2e2; border-radius:12px; }
@@ -98,7 +98,7 @@
   <button id="pick">메뉴 추천</button>
   <div class="chips" id="chips"></div>
   <form id="search"><input type="search" placeholder="먹고 싶은 메뉴 검색 (예: 순대국)" enterkeyhint="search"><button>검색</button></form>
-  <div class="chips" id="radius"><button class="chip" data-r="500">500m</button><button class="chip" data-r="1000">1km</button></div>
+  <div class="chips" id="radius"><button class="chip" data-r="1000">1km</button><button class="chip" data-r="3000">3km</button><button class="chip" data-r="5000">5km</button></div>
   <div id="status">버튼을 누르면 내 위치 주변에서 찾아요</div>
   <div id="map"></div>
   <ul id="list"></ul>
@@ -107,7 +107,8 @@
 <script src="config.js?v=2"></script>
 <script>
 const MENUS = ["백반","국밥","짜장면","김치찌개","칼국수","돈까스","제육볶음","부대찌개","감자탕"];
-let RADIUS = 500; // 앱을 켤 때마다 500m로 시작
+let searchSeq = 0;
+let RADIUS = 1000; // 앱을 켤 때마다 1km로 시작
 const radiusLabel = () => RADIUS >= 1000 ? RADIUS / 1000 + "km" : RADIUS + "m";
 document.querySelectorAll("#radius .chip").forEach(b => {
   b.classList.toggle("on", Number(b.dataset.r) === RADIUS);
@@ -178,14 +179,20 @@ async function choose(menu) {
     image: new kakao.maps.MarkerImage("https://t1.daumcdn.net/localimg/localimages/07/mapapidoc/markerStar.png", new kakao.maps.Size(24, 35)) });
 
   status(menu + " 식당 찾는 중…");
-  ps.keywordSearch(menu, (data, st) => {
-    if (st !== kakao.maps.services.Status.OK) {
+  let all = [];
+  const req = ++searchSeq;
+  ps.keywordSearch(menu, (data, st, page) => {
+    if (req !== searchSeq) return; // 그 사이 다른 검색을 시작함
+    if (st !== kakao.maps.services.Status.OK && !all.length) {
       render([]);
       return status(st === kakao.maps.services.Status.ZERO_RESULT ? radiusLabel() + " 안에 " + menu + " 식당이 없어요. 다시 뽑아 보세요!" : "검색 중 오류가 났어요");
     }
-    const food = data.filter(d => d.category_group_code === "FD6" || d.category_name.includes("음식점"));
-    render(food.length ? food : data);
-    status(menu + " 식당 " + (food.length || data.length) + "곳 (가까운 순)");
+    if (st === kakao.maps.services.Status.OK) all = all.concat(data);
+    // 카카오는 한 번에 15곳, 최대 3쪽(45곳)까지 줌 → 넓은 반경을 위해 끝까지 모음
+    if (st === kakao.maps.services.Status.OK && page && page.hasNextPage && page.current < 3) return page.nextPage();
+    const food = all.filter(d => d.category_group_code === "FD6" || d.category_name.includes("음식점"));
+    render(food.length ? food : all);
+    status(menu + " 식당 " + (food.length || all.length) + "곳 (가까운 순)");
   }, { location: myPos, radius: RADIUS, sort: kakao.maps.services.SortBy.DISTANCE, size: 15 });
 }
 
